@@ -16,11 +16,11 @@ Part B (Contacts) - Database class:
 - Height is supported as an optional field, like age.
 
 Part B - GUI:
-- Delete button with a confirmation: the first click changes the button to "Confirm delete", and only a second click deletes the contact.
-- Search by name: type part of a first or last name and get all matching contacts in a table. Clicking a row loads that contact.
+- Delete button with a confirmation: the first click changes the button to "Confirm delete", and only a second click deletes the contact. Any other action cancels the confirmation.
+- Search by name: type part of a first or last name and get all matching contacts in a table. Clicking a row loads that contact. The table refreshes by itself after every add, update and delete.
 - Statistics line at the top: the number of contacts and their average age, updated after every add, update and delete.
 - Update and Delete are enabled only after a contact is loaded, as the exercise describes ("after they were loaded by the phone number"). While a contact is loaded the phone field is read-only, because the phone identifies the contact, and Add is disabled. Clear starts a new contact.
-- Input checks: the phone must be 9-10 digits, and the first name is required. After adding a contact it is loaded at once, so it can be updated right away.
+- Input checks: the phone must be 9-10 digits (spaces around it are ignored), and the first name is required. After adding a contact it is loaded at once, so it can be updated right away.
 - Pressing Enter in the phone field loads the contact, and pressing Enter in the search field searches.
 - All messages are shown in a status line under the buttons, green for success and red for errors, instead of popup windows.
 - The database connection is closed when the window is closed (closeEvent).
@@ -50,11 +50,11 @@ Graphic design:
 - יש תמיכה בגובה כשדה אופציונלי, כמו הגיל.
 
 חלק ב' - ממשק משתמש:
-- כפתור מחיקה עם אישור: הלחיצה הראשונה משנה את הכפתור ל-"Confirm delete", ורק לחיצה שנייה מוחקת את איש הקשר.
-- חיפוש לפי שם: מקלידים חלק משם פרטי או משם משפחה ומקבלים טבלה של כל אנשי הקשר המתאימים. לחיצה על שורה טוענת את איש הקשר.
+- כפתור מחיקה עם אישור: הלחיצה הראשונה משנה את הכפתור ל-"Confirm delete", ורק לחיצה שנייה מוחקת את איש הקשר. כל פעולה אחרת מבטלת את האישור.
+- חיפוש לפי שם: מקלידים חלק משם פרטי או משם משפחה ומקבלים טבלה של כל אנשי הקשר המתאימים. לחיצה על שורה טוענת את איש הקשר. הטבלה מתעדכנת לבד אחרי כל הוספה, עדכון ומחיקה.
 - שורת סטטיסטיקה למעלה: מספר אנשי הקשר והגיל הממוצע, מתעדכנת אחרי כל הוספה, עדכון ומחיקה.
 - הכפתורים Update ו-Delete פעילים רק אחרי שאיש קשר נטען, כמו שכתוב בתרגיל ("לאחר שנטענו לפי מספר הטלפון"). כשאיש קשר טעון שדה הטלפון נעול לעריכה, כי הטלפון מזהה את איש הקשר, והכפתור Add כבוי. Clear מתחיל איש קשר חדש.
-- בדיקות קלט: הטלפון חייב להיות 9-10 ספרות, והשם הפרטי חובה. אחרי הוספה איש הקשר נטען מיד, כך שאפשר לעדכן אותו מיד.
+- בדיקות קלט: הטלפון חייב להיות 9-10 ספרות (רווחים בהתחלה ובסוף לא נחשבים), והשם הפרטי חובה. אחרי הוספה איש הקשר נטען מיד, כך שאפשר לעדכן אותו מיד.
 - Enter בשדה הטלפון טוען את איש הקשר, ו-Enter בשדה החיפוש מחפש.
 - כל ההודעות מוצגות בשורת סטטוס מתחת לכפתורים, בירוק להצלחה ובאדום לשגיאה, במקום חלונות קופצים.
 - החיבור למסד הנתונים נסגר כשסוגרים את החלון (closeEvent).
