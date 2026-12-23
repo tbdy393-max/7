@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>בונוסים - תרגיל 7 (SQL)</title>
+<style>
+body { font-family: "Segoe UI", Arial, sans-serif; background: #f4f6fb; color: #1f2a44; max-width: 820px; margin: 30px auto; padding: 0 20px; line-height: 1.7; }
+h1 { color: #2b4c8c; font-size: 26px; margin-bottom: 4px; }
+h2 { color: #2b4c8c; font-size: 20px; border-bottom: 2px solid #d9dee8; padding-bottom: 4px; margin-top: 32px; }
+.item { background: white; border-radius: 8px; padding: 12px 18px; margin: 12px 0; }
+.item h3 { margin: 0 0 6px 0; font-size: 16px; }
+.logic { color: #5a6478; margin: 6px 0 0 0; }
+.logic b { color: #c0392b; }
+.formula { direction: ltr; text-align: left; font-family: Consolas, monospace; background: #f4f6fb; border-radius: 6px; padding: 6px 10px; margin: 8px 0; white-space: pre; }
+.en { direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; }
+ol { margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<h1>בונוסים - תרגיל 7 (SQL)</h1>
+
+<h2>חלק א' - שאילתות נוספות על Chinook</h2>
+
+<div class="item">
+<h3>שלוש שאילתות עם <span class="en">GROUP BY</span>, <span class="en">COUNT</span> ו-<span class="en">HAVING</span></h3>
+<p>השאילתות נמצאות בקובץ <span class="en">part_a_bonus.sql</span>, ולכל אחת יש צילום מסך מ-<span class="en">DB Browser</span> בעמודים 9 עד 11 של <span class="en">Part_A.docx</span>:</p>
+<ol>
+<li>10 האמנים עם הכי הרבה אלבומים. <span class="en">Iron Maiden</span> ראשונה עם 21.</li>
+<li>5 האמנים עם הכי הרבה שירים, עם שני איחודים. <span class="en">Iron Maiden</span> ראשונה עם 213.</li>
+<li>המדינות שיש בהן לפחות 4 לקוחות, עם <span class="en">HAVING</span>: ארה"ב 13, קנדה 8, צרפת 5, ברזיל 5 וגרמניה 4.</li>
+</ol>
+<p class="logic"><b>ההיגיון:</b> השאלות בתרגיל משתמשות רק ב-<span class="en">WHERE</span> וב-<span class="en">JOIN</span>. השאילתות האלה מראות גם קיבוץ של שורות ופונקציות צבירה, שמופיעות באתר הקורס.</p>
+</div>
+
+<div class="item">
+<h3>צילומי מסך במצב קריאה בלבד</h3>
+<p>כל צילומי המסך צולמו כשמסד הנתונים פתוח ב-<span class="en">DB Browser</span> לקריאה בלבד.</p>
+<p class="logic"><b>ההיגיון:</b> הרצת השאילתות לא יכלה לשנות את <span class="en">Chinook.sqlite</span>, והקובץ זהה למקורי מהכיתה.</p>
+</div>
+
+<h2>חלק ב' - מחלקת Database</h2>
+
+<div class="item">
+<h3>מתודות נוספות</h3>
+<p><span class="en">delete_contact(phone)</span> מוחקת איש קשר, אחרי בדיקה שהוא קיים. <span class="en">search_by_name(text)</span> מוצאת אנשי קשר שהשם הפרטי או שם המשפחה שלהם מכיל את הטקסט. <span class="en">get_stats()</span> מחזירה את מספר אנשי הקשר ואת הגיל הממוצע. <span class="en">close()</span> סוגרת את החיבור.</p>
+<div class="formula">SELECT COUNT(*), AVG(age) FROM Contacts
+WHERE first_name LIKE ? OR last_name LIKE ?</div>
+</div>
+
+<div class="item">
+<h3>כל ה-SQL במקום אחד, ובטוח</h3>
+<p>כל השאילתות נמצאות רק בתוך מחלקת <span class="en">Database</span>, וכל ערך מועבר עם <span class="en">?</span> ולא בהדבקה של טקסט לשאילתה.</p>
+<p class="logic"><b>ההיגיון:</b> אין אפשרות ל-<span class="en">SQL Injection</span>, ושמות עם גרש עובדים. למשל, <span class="en">O'Brien</span> נשמר ונמצא בחיפוש בלי בעיה.</p>
+</div>
+
+<div class="item">
+<h3>גובה</h3>
+<p>יש תמיכה בגובה כשדה אופציונלי, כמו הגיל. ערך 0 נשמר כ-<span class="en">NULL</span>, כלומר "לא הוזן".</p>
+</div>
+
+<h2>חלק ב' - ממשק משתמש</h2>
+
+<div class="item">
+<h3>מחיקה עם אישור</h3>
+<p>הלחיצה הראשונה על <span class="en">Delete</span> משנה את הכפתור ל-<span class="en">Confirm delete</span>, ורק לחיצה שנייה מוחקת. כל פעולה אחרת מבטלת את האישור.</p>
+<p class="logic"><b>ההיגיון:</b> מחיקה היא הפעולה היחידה שאי אפשר לבטל, ולכן לחיצה אחת בטעות לא מספיקה כדי למחוק.</p>
+</div>
+
+<div class="item">
+<h3>חיפוש לפי שם</h3>
+<p>מקלידים חלק משם פרטי או משם משפחה ומקבלים טבלה של כל אנשי הקשר המתאימים. לחיצה על שורה טוענת את איש הקשר. הטבלה מתעדכנת לבד אחרי כל הוספה, עדכון ומחיקה.</p>
+<p class="logic"><b>ההיגיון:</b> לא תמיד זוכרים מספר טלפון, אבל כמעט תמיד זוכרים שם.</p>
+</div>
+
+<div class="item">
+<h3>שורת סטטיסטיקה</h3>
+<p>בראש החלון מוצגים מספר אנשי הקשר והגיל הממוצע, למשל <span class="en">501 contacts · average age 35.3</span>. השורה מתעדכנת אחרי כל הוספה, עדכון ומחיקה.</p>
+</div>
+
+<div class="item">
+<h3>עריכה רק אחרי טעינה</h3>
+<p>הכפתורים <span class="en">Update</span> ו-<span class="en">Delete</span> פעילים רק אחרי שאיש קשר נטען, כמו שכתוב בתרגיל ("לאחר שנטענו לפי מספר הטלפון"). כשאיש קשר טעון, שדה הטלפון נעול והכפתור <span class="en">Add</span> כבוי. <span class="en">Clear</span> מתחיל איש קשר חדש.</p>
+<p class="logic"><b>ההיגיון:</b> הטלפון מזהה את איש הקשר, ולכן אסור לשנות אותו באמצע עריכה. כך גם אי אפשר לעדכן או למחוק בטעות איש קשר אחר.</p>
+</div>
+
+<div class="item">
+<h3>בדיקות קלט</h3>
+<p>הטלפון חייב להיות 9 עד 10 ספרות, ורווחים בהתחלה ובסוף לא נחשבים. השם הפרטי חובה. אחרי הוספה איש הקשר נטען מיד, כך שאפשר לעדכן אותו מיד.</p>
+</div>
+
+<div class="item">
+<h3>שורת סטטוס במקום חלונות קופצים</h3>
+<p>כל ההודעות מוצגות מתחת לכפתורים, בירוק להצלחה ובאדום לשגיאה.</p>
+<p class="logic"><b>ההיגיון:</b> רואים מה קרה בלי שחלון קופץ יעצור את העבודה.</p>
+</div>
+
+<div class="item">
+<h3>קיצורי מקלדת וסגירה מסודרת</h3>
+<p><span class="en">Enter</span> בשדה הטלפון טוען את איש הקשר, ו-<span class="en">Enter</span> בשדה החיפוש מחפש. החיבור למסד הנתונים נסגר כשסוגרים את החלון (<span class="en">closeEvent</span>).</p>
+</div>
+
+<h2>עיצוב</h2>
+
+<div class="item">
+<h3>קובץ עיצוב אחד</h3>
+<p>קובץ <span class="en">style.qss</span> אחד לכל האפליקציה. החלון בנוי עם <span class="en">layouts</span>: כותרת עם הסטטיסטיקה, כרטיס לבן לפרטים וכרטיס לבן לחיפוש.</p>
+</div>
+
+<div class="item">
+<h3>צבע לכל פעולה</h3>
+<p><span class="en">Add</span> ירוק, <span class="en">Update</span> כחול, <span class="en">Delete</span> אדום ו-<span class="en">Clear</span> עם מסגרת אפורה. הכפתורים משנים צבע כשהעכבר מעליהם, וכפתורים כבויים ושדה טלפון נעול מוצגים באפור.</p>
+<p class="logic"><b>ההיגיון:</b> רואים במבט אחד מה כל כפתור עושה ומה אפשר לעשות עכשיו.</p>
+</div>
+
+</body>
+</html>
