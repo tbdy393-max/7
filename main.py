@@ -8,6 +8,7 @@ class ContactsWindow(QWidget):
         super().__init__()
         self.db = Database()
         self.setup_ui()
+        self.update_stats()
 
     def setup_ui(self):
         self.setWindowTitle('Contacts')
@@ -16,6 +17,14 @@ class ContactsWindow(QWidget):
 
         self.title = QLabel('Contacts')
         self.title.setObjectName('title')
+
+        self.stats = QLabel('')
+        self.stats.setObjectName('stats')
+
+        header = QHBoxLayout()
+        header.addWidget(self.title)
+        header.addStretch()
+        header.addWidget(self.stats)
 
         self.phone = QLineEdit()
         self.phone.setPlaceholderText('Phone number')
@@ -86,7 +95,7 @@ class ContactsWindow(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 16, 20, 16)
         layout.setSpacing(12)
-        layout.addWidget(self.title)
+        layout.addLayout(header)
         layout.addWidget(details_card)
         layout.addLayout(buttons)
         layout.addWidget(self.status)
@@ -98,6 +107,13 @@ class ContactsWindow(QWidget):
             self.status.setStyleSheet('color: #c62828;')
         else:
             self.status.setStyleSheet('color: #2e7d32;')
+
+    def update_stats(self):
+        count, average_age = self.db.get_stats()
+        if average_age is None:
+            self.stats.setText(f'{count} contacts')
+        else:
+            self.stats.setText(f'{count} contacts  ·  average age {average_age:.1f}')
 
     def get_age(self):
         return self.age.value() or None
@@ -122,12 +138,14 @@ class ContactsWindow(QWidget):
             self.show_status('Phone and first name are required', True)
             return
         if self.db.add_contact(self.first_name.text(), self.last_name.text(), self.phone.text(), self.get_age(), self.get_height()):
+            self.update_stats()
             self.show_status('Contact added')
         else:
             self.show_status('A contact with this phone already exists', True)
 
     def update_contact(self):
         if self.db.update_contact(self.phone.text(), self.first_name.text(), self.last_name.text(), self.get_age(), self.get_height()):
+            self.update_stats()
             self.show_status('Contact updated')
         else:
             self.show_status('No contact with this phone', True)
@@ -140,6 +158,7 @@ class ContactsWindow(QWidget):
         self.delete_button.setText('Delete')
         if self.db.delete_contact(self.phone.text()):
             self.clear_fields()
+            self.update_stats()
             self.show_status('Contact deleted')
         else:
             self.show_status('No contact with this phone', True)
