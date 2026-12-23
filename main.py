@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QLabel, QLineEdit, QSpinBox, QDoubleSpinBox
-from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QVBoxLayout
+from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QVBoxLayout, QTableWidget, QTableWidgetItem
 from database import Database
 
 
@@ -13,7 +13,7 @@ class ContactsWindow(QWidget):
     def setup_ui(self):
         self.setWindowTitle('Contacts')
         self.setObjectName('window')
-        self.resize(460, 440)
+        self.resize(900, 460)
 
         self.title = QLabel('Contacts')
         self.title.setObjectName('title')
@@ -90,16 +90,52 @@ class ContactsWindow(QWidget):
         buttons.addStretch()
         buttons.addWidget(self.clear_button)
 
+        self.search_text = QLineEdit()
+        self.search_text.setPlaceholderText('Part of a first or last name')
+        self.search_text.returnPressed.connect(self.search_by_name)
+
+        self.search_button = QPushButton('Search')
+        self.search_button.clicked.connect(self.search_by_name)
+
+        self.results = QTableWidget(0, 3)
+        self.results.setHorizontalHeaderLabels(['First Name', 'Last Name', 'Phone'])
+        self.results.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.results.horizontalHeader().setStretchLastSection(True)
+        self.results.cellClicked.connect(self.result_clicked)
+
+        search_title = QLabel('Search by Name')
+        search_title.setObjectName('section')
+
+        search = QGridLayout()
+        search.setContentsMargins(16, 12, 16, 16)
+        search.setSpacing(10)
+        search.addWidget(search_title, 0, 0, 1, 2)
+        search.addWidget(self.search_text, 1, 0)
+        search.addWidget(self.search_button, 1, 1)
+        search.addWidget(self.results, 2, 0, 1, 2)
+        search_card = QWidget()
+        search_card.setObjectName('card')
+        search_card.setLayout(search)
+
         self.status = QLabel('')
+
+        left = QVBoxLayout()
+        left.setSpacing(12)
+        left.addWidget(details_card)
+        left.addLayout(buttons)
+        left.addWidget(self.status)
+        left.addStretch()
+
+        cards = QHBoxLayout()
+        cards.setSpacing(16)
+        cards.addLayout(left)
+        cards.addWidget(search_card)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 16, 20, 16)
         layout.setSpacing(12)
         layout.addLayout(header)
-        layout.addWidget(details_card)
-        layout.addLayout(buttons)
-        layout.addWidget(self.status)
-        layout.addStretch()
+        layout.addLayout(cards)
 
     def show_status(self, text, error=False):
         self.status.setText(text)
@@ -120,6 +156,18 @@ class ContactsWindow(QWidget):
 
     def get_height(self):
         return self.height.value() or None
+
+    def search_by_name(self):
+        contacts = self.db.search_by_name(self.search_text.text())
+        self.results.setRowCount(len(contacts))
+        for row, contact in enumerate(contacts):
+            for col in range(3):
+                self.results.setItem(row, col, QTableWidgetItem(contact[col]))
+        self.show_status(f'Found {len(contacts)} contacts', len(contacts) == 0)
+
+    def result_clicked(self, row, col):
+        self.phone.setText(self.results.item(row, 2).text())
+        self.load_contact()
 
     def load_contact(self):
         contact = self.db.get_contact(self.phone.text())
