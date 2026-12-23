@@ -29,7 +29,6 @@ class ContactsWindow(QWidget):
 
         self.phone = QLineEdit()
         self.phone.setPlaceholderText('Phone number')
-        self.phone.setMaxLength(10)
         self.phone.returnPressed.connect(self.load_contact)
 
         self.load_button = QPushButton('Load')
@@ -160,12 +159,22 @@ class ContactsWindow(QWidget):
         return self.height.value() or None
 
     def search_by_name(self):
+        self.delete_button.setText('Delete')
+        count = self.fill_results()
+        self.show_status(f'Found {count} contacts', count == 0)
+
+    def fill_results(self):
         contacts = self.db.search_by_name(self.search_text.text())
         self.results.setRowCount(len(contacts))
         for row, contact in enumerate(contacts):
             for col in range(3):
                 self.results.setItem(row, col, QTableWidgetItem(contact[col]))
-        self.show_status(f'Found {len(contacts)} contacts', len(contacts) == 0)
+        return len(contacts)
+
+    def contacts_changed(self):
+        self.update_stats()
+        if self.results.rowCount() > 0:
+            self.fill_results()
 
     def result_clicked(self, row, col):
         self.clear_fields()
@@ -173,7 +182,7 @@ class ContactsWindow(QWidget):
         self.load_contact()
 
     def load_contact(self):
-        contact = self.db.get_contact(self.phone.text())
+        contact = self.db.get_contact(self.phone.text().strip())
         if contact is None:
             self.show_status('No contact with this phone', True)
             return
@@ -196,7 +205,7 @@ class ContactsWindow(QWidget):
         self.delete_button.setText('Delete')
 
     def add_contact(self):
-        phone = self.phone.text()
+        phone = self.phone.text().strip()
         if not phone.isdigit() or not 9 <= len(phone) <= 10:
             self.show_status('Phone must be 9-10 digits', True)
             return
@@ -204,18 +213,19 @@ class ContactsWindow(QWidget):
             self.show_status('First name is required', True)
             return
         if self.db.add_contact(self.first_name.text(), self.last_name.text(), phone, self.get_age(), self.get_height()):
-            self.update_stats()
+            self.contacts_changed()
             self.set_loaded(phone)
             self.show_status('Contact added')
         else:
             self.show_status('A contact with this phone already exists', True)
 
     def update_contact(self):
+        self.delete_button.setText('Delete')
         if not self.first_name.text():
             self.show_status('First name is required', True)
             return
         if self.db.update_contact(self.loaded_phone, self.first_name.text(), self.last_name.text(), self.get_age(), self.get_height()):
-            self.update_stats()
+            self.contacts_changed()
             self.show_status('Contact updated')
         else:
             self.show_status('No contact with this phone', True)
@@ -227,7 +237,7 @@ class ContactsWindow(QWidget):
             return
         if self.db.delete_contact(self.loaded_phone):
             self.clear_fields()
-            self.update_stats()
+            self.contacts_changed()
             self.show_status('Contact deleted')
         else:
             self.show_status('No contact with this phone', True)
