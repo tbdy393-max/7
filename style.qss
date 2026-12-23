@@ -101,7 +101,7 @@ QPushButton#clear_button:hover {
     background-color: #eceff1;
 }
 
-QPushButton#add_button:disabled, QPushButton#update_button:disabled, QPushButton#delete_button:disabled {
+QPushButton:disabled, QPushButton#add_button:disabled, QPushButton#update_button:disabled, QPushButton#delete_button:disabled {
     background-color: #e0e5e9;
     color: #9aa8b0;
 }
