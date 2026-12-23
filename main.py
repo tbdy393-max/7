@@ -66,6 +66,10 @@ class ContactsWindow(QWidget):
         self.update_button.setObjectName('update_button')
         self.update_button.clicked.connect(self.update_contact)
 
+        self.delete_button = QPushButton('Delete')
+        self.delete_button.setObjectName('delete_button')
+        self.delete_button.clicked.connect(self.delete_contact)
+
         self.clear_button = QPushButton('Clear')
         self.clear_button.setObjectName('clear_button')
         self.clear_button.clicked.connect(self.clear_fields)
@@ -73,6 +77,7 @@ class ContactsWindow(QWidget):
         buttons = QHBoxLayout()
         buttons.addWidget(self.add_button)
         buttons.addWidget(self.update_button)
+        buttons.addWidget(self.delete_button)
         buttons.addStretch()
         buttons.addWidget(self.clear_button)
 
@@ -127,7 +132,20 @@ class ContactsWindow(QWidget):
         else:
             self.show_status('No contact with this phone', True)
 
+    def delete_contact(self):
+        if self.delete_button.text() == 'Delete':
+            self.delete_button.setText('Confirm delete')
+            self.show_status('Click again to delete this contact', True)
+            return
+        self.delete_button.setText('Delete')
+        if self.db.delete_contact(self.phone.text()):
+            self.clear_fields()
+            self.show_status('Contact deleted')
+        else:
+            self.show_status('No contact with this phone', True)
+
     def clear_fields(self):
+        self.delete_button.setText('Delete')
         self.phone.clear()
         self.first_name.clear()
         self.last_name.clear()
