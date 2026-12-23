@@ -28,5 +28,23 @@ class Database:
                              (first_name, last_name, age, height, phone))
         return True
 
+    def delete_contact(self, phone):
+        if not self.contact_exists(phone):
+            return False
+        with self.con:
+            self.con.execute('DELETE FROM Contacts WHERE phone = ?', (phone,))
+        return True
+
+    def search_by_name(self, text):
+        pattern = f'%{text}%'
+        cur = self.con.execute('''SELECT first_name, last_name, phone, age, height FROM Contacts
+                                  WHERE first_name LIKE ? OR last_name LIKE ?
+                                  ORDER BY first_name, last_name''', (pattern, pattern))
+        return cur.fetchall()
+
+    def get_stats(self):
+        cur = self.con.execute('SELECT COUNT(*), AVG(age) FROM Contacts')
+        return cur.fetchone()
+
     def close(self):
         self.con.close()
