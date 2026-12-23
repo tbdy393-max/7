@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QLabel, QLineEdit, QSpinBox, QDoubleSpinBox
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QVBoxLayout
 from database import Database
 
 
@@ -11,58 +11,88 @@ class ContactsWindow(QWidget):
 
     def setup_ui(self):
         self.setWindowTitle('Contacts')
-        self.setGeometry(800, 200, 360, 330)
+        self.setObjectName('window')
+        self.resize(460, 440)
 
-        self.phone_label = QLabel('Phone', self)
-        self.phone_label.setGeometry(10, 20, 100, 30)
+        self.title = QLabel('Contacts')
+        self.title.setObjectName('title')
 
-        self.phone = QLineEdit('', self)
-        self.phone.setGeometry(110, 20, 110, 30)
+        self.phone = QLineEdit()
+        self.phone.setPlaceholderText('Phone number')
+        self.phone.returnPressed.connect(self.load_contact)
 
-        self.load_button = QPushButton('Load', self)
-        self.load_button.setGeometry(230, 20, 110, 30)
+        self.load_button = QPushButton('Load')
         self.load_button.clicked.connect(self.load_contact)
 
-        self.first_name_label = QLabel('First Name', self)
-        self.first_name_label.setGeometry(10, 70, 100, 30)
+        self.first_name = QLineEdit()
+        self.last_name = QLineEdit()
 
-        self.first_name = QLineEdit('', self)
-        self.first_name.setGeometry(110, 70, 230, 30)
-
-        self.last_name_label = QLabel('Last Name', self)
-        self.last_name_label.setGeometry(10, 120, 100, 30)
-
-        self.last_name = QLineEdit('', self)
-        self.last_name.setGeometry(110, 120, 230, 30)
-
-        self.age_label = QLabel('Age', self)
-        self.age_label.setGeometry(10, 170, 100, 30)
-
-        self.age = QSpinBox(self)
-        self.age.setGeometry(110, 170, 110, 30)
+        self.age = QSpinBox()
         self.age.setRange(0, 120)
-        self.age.setSpecialValueText('-')
+        self.age.setToolTip('0 = not given')
 
-        self.height_label = QLabel('Height [m]', self)
-        self.height_label.setGeometry(10, 220, 100, 30)
-
-        self.height = QDoubleSpinBox(self)
-        self.height.setGeometry(110, 220, 110, 30)
+        self.height = QDoubleSpinBox()
         self.height.setRange(0, 2.5)
         self.height.setSingleStep(0.01)
-        self.height.setSpecialValueText('-')
+        self.height.setToolTip('0 = not given')
 
-        self.add_button = QPushButton('Add', self)
-        self.add_button.setGeometry(10, 280, 100, 30)
+        details_title = QLabel('Details')
+        details_title.setObjectName('section')
+
+        details = QGridLayout()
+        details.setContentsMargins(16, 12, 16, 16)
+        details.setSpacing(10)
+        details.addWidget(details_title, 0, 0, 1, 3)
+        details.addWidget(QLabel('Phone'), 1, 0)
+        details.addWidget(self.phone, 1, 1)
+        details.addWidget(self.load_button, 1, 2)
+        details.addWidget(QLabel('First Name'), 2, 0)
+        details.addWidget(self.first_name, 2, 1, 1, 2)
+        details.addWidget(QLabel('Last Name'), 3, 0)
+        details.addWidget(self.last_name, 3, 1, 1, 2)
+        details.addWidget(QLabel('Age'), 4, 0)
+        details.addWidget(self.age, 4, 1)
+        details.addWidget(QLabel('Height [m]'), 5, 0)
+        details.addWidget(self.height, 5, 1)
+        details_card = QWidget()
+        details_card.setObjectName('card')
+        details_card.setLayout(details)
+
+        self.add_button = QPushButton('Add')
+        self.add_button.setObjectName('add_button')
         self.add_button.clicked.connect(self.add_contact)
 
-        self.update_button = QPushButton('Update', self)
-        self.update_button.setGeometry(125, 280, 100, 30)
+        self.update_button = QPushButton('Update')
+        self.update_button.setObjectName('update_button')
         self.update_button.clicked.connect(self.update_contact)
 
-        self.clear_button = QPushButton('Clear', self)
-        self.clear_button.setGeometry(240, 280, 100, 30)
+        self.clear_button = QPushButton('Clear')
+        self.clear_button.setObjectName('clear_button')
         self.clear_button.clicked.connect(self.clear_fields)
+
+        buttons = QHBoxLayout()
+        buttons.addWidget(self.add_button)
+        buttons.addWidget(self.update_button)
+        buttons.addStretch()
+        buttons.addWidget(self.clear_button)
+
+        self.status = QLabel('')
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 16, 20, 16)
+        layout.setSpacing(12)
+        layout.addWidget(self.title)
+        layout.addWidget(details_card)
+        layout.addLayout(buttons)
+        layout.addWidget(self.status)
+        layout.addStretch()
+
+    def show_status(self, text, error=False):
+        self.status.setText(text)
+        if error:
+            self.status.setStyleSheet('color: #c62828;')
+        else:
+            self.status.setStyleSheet('color: #2e7d32;')
 
     def get_age(self):
         return self.age.value() or None
@@ -73,28 +103,29 @@ class ContactsWindow(QWidget):
     def load_contact(self):
         contact = self.db.get_contact(self.phone.text())
         if contact is None:
-            QMessageBox.warning(self, 'Load', 'No contact with this phone')
+            self.show_status('No contact with this phone', True)
             return
         first_name, last_name, phone, age, height = contact
         self.first_name.setText(first_name)
         self.last_name.setText(last_name)
         self.age.setValue(age or 0)
         self.height.setValue(height or 0)
+        self.show_status(f'Loaded {first_name} {last_name}')
 
     def add_contact(self):
         if not self.phone.text() or not self.first_name.text():
-            QMessageBox.warning(self, 'Add', 'Phone and first name are required')
+            self.show_status('Phone and first name are required', True)
             return
         if self.db.add_contact(self.first_name.text(), self.last_name.text(), self.phone.text(), self.get_age(), self.get_height()):
-            QMessageBox.information(self, 'Add', 'Contact added')
+            self.show_status('Contact added')
         else:
-            QMessageBox.warning(self, 'Add', 'A contact with this phone already exists')
+            self.show_status('A contact with this phone already exists', True)
 
     def update_contact(self):
         if self.db.update_contact(self.phone.text(), self.first_name.text(), self.last_name.text(), self.get_age(), self.get_height()):
-            QMessageBox.information(self, 'Update', 'Contact updated')
+            self.show_status('Contact updated')
         else:
-            QMessageBox.warning(self, 'Update', 'No contact with this phone')
+            self.show_status('No contact with this phone', True)
 
     def clear_fields(self):
         self.phone.clear()
@@ -102,10 +133,13 @@ class ContactsWindow(QWidget):
         self.last_name.clear()
         self.age.setValue(0)
         self.height.setValue(0)
+        self.show_status('')
 
 
 if __name__ == '__main__':
     app = QApplication()
+    with open('style.qss') as f:
+        app.setStyleSheet(f.read())
     window = ContactsWindow()
     window.show()
     app.exec()
